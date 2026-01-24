@@ -1,8 +1,5 @@
 name: Copy files to S3
 
-
-ame: Deploy
-
 on:
   workflow_dispatch: # manual triger
 #   push:      
@@ -14,18 +11,19 @@ on:
 #     branches:
 #       - main
 #   workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   upload-to-s3:
     runs-on: ubuntu-latest
 
-permissions:
-  id-token: write
-  contents: read
 
-  steps:
-    - name: Checkout repository
-      uses: actions/checkout@v4
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       # - name: Configure AWS credentials
       #   uses: aws-actions/configure-aws-credentials@v4
@@ -35,30 +33,17 @@ permissions:
       #     aws-region: ${{ secrets.AWS_REGION }}
         
     
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v4
-      with:
-        role-to-assume: arn:aws:iam::568166417709:role/OIDC_Github_dev_deploy
-        aws-region: eu-central-1
-        role-skip-session-tagging: true
-          
-      
-    - name: Sync files to S3
-      run: |
-        aws s3 sync . s3://testfrontend123123 \
-          --exclude ".git/*" \
-          --exclude ".github/*"
-
-
-
-
-
-
-          
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::568166417709:role/OIDC_Github_dev_deploy
           aws-region: eu-central-1
           role-skip-session-tagging: true
+          
+      
+      - name: Sync files to S3
+        run: |
+          aws s3 sync . s3://testfrontend123123 \
+            --exclude ".git/*" \
+            --exclude ".github/*"
+      
